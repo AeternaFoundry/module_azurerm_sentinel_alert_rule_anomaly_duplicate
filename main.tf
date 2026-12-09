@@ -39,5 +39,15 @@ resource "azurerm_sentinel_alert_rule_anomaly_duplicate" "sentinel_alert_rule_an
       value = threshold_observation.value.value
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

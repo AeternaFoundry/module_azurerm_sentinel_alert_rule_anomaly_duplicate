@@ -21,6 +21,11 @@ Optional:
     - threshold_observation (block):
         - name (required)
         - value (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -46,6 +51,85 @@ EOT
       name  = string
       value = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        length(v.display_name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        contains(["Flighting", "Production"], v.mode)
+      )
+    ])
+    error_message = "must be one of: Flighting, Production"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        v.multi_select_observation == null || alltrue([for item in v.multi_select_observation : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        v.multi_select_observation == null || alltrue([for item in v.multi_select_observation : (alltrue([for x in item.values : length(x) > 0]))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        v.single_select_observation == null || alltrue([for item in v.single_select_observation : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        v.single_select_observation == null || alltrue([for item in v.single_select_observation : (length(item.value) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        v.prioritized_exclude_observation == null || alltrue([for item in v.prioritized_exclude_observation : (item.prioritize == null || (length(item.prioritize) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        v.prioritized_exclude_observation == null || alltrue([for item in v.prioritized_exclude_observation : (item.exclude == null || (length(item.exclude) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        v.threshold_observation == null || alltrue([for item in v.threshold_observation : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
