@@ -69,10 +69,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.built_in_rule_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.log_analytics_workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_anomaly_duplicates : (
         contains(["Flighting", "Production"], v.mode)
       )
     ])
-    error_message = "must be one of: Flighting, Production"
+    error_message = "must be one of: \"Flighting\", \"Production\""
   }
   validation {
     condition = alltrue([
@@ -130,6 +146,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
